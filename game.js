@@ -46,6 +46,7 @@ const crystalTank = {
 let currentLevel = 1;
 let tidePhase = 0;
 let level2Completed = false;
+let level1Completed = false;
 let level3Completed = false;
 
 // ANIMATIONS
@@ -82,8 +83,57 @@ function updatePressure() {
 }
 
 // WATER CONTROL
+// MAGICAL SOUND EFFECT SYSTEM
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+function playGameSound(frequency, duration, type = "sine") {
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+function playFillSound() {
+    playGameSound(650, 0.18, "sine");
+}
+
+function playDrainSound() {
+    playGameSound(350, 0.22, "triangle");
+}
+
+function playVictorySound() {
+    playGameSound(523, 0.2);
+    setTimeout(() => playGameSound(659, 0.2), 180);
+    setTimeout(() => playGameSound(784, 0.4), 360);
+}
 function changeWater(tank, amount) {
+    const previousWater = tank.water;
+
     tank.water = Math.max(0, Math.min(100, tank.water + amount));
+
+    if (tank.water > previousWater) {
+        playFillSound();
+    } else if (tank.water < previousWater) {
+        playDrainSound();
+    }
+
     checkBalance();
 }
 
@@ -105,6 +155,7 @@ document.getElementById("rightDrain").addEventListener("click", () => {
 });
 
 // BALANCE CHECK
+
 function checkBalance() {
 
     updatePressure();
@@ -133,6 +184,11 @@ function checkBalance() {
 
         if (leftTank.water === rightTank.water) {
 
+            if (!level1Completed) {
+                level1Completed = true;
+                playVictorySound();
+            }
+
             message.textContent = "BALANCED! The water clock is stable!";
             message.style.color = "#55ff99";
 
@@ -157,7 +213,10 @@ function checkBalance() {
 
         if (leftTank.water === rightTank.water) {
 
-            level2Completed = true;
+            if (!level2Completed) {
+                level2Completed = true;
+                playVictorySound();
+            }
 
             message.textContent = "MOON-TIDE BALANCED!";
             message.style.color = "#55ff99";
@@ -186,24 +245,21 @@ function checkBalance() {
             crystalTank.water === rightTank.water
         ) {
 
-            level3Completed = true;
+            if (!level3Completed) {
+                level3Completed = true;
+                playVictorySound();
+            }
 
-            message.textContent =
-                "CRYSTAL RESERVOIR BALANCED!";
-
+            message.textContent = "CRYSTAL RESERVOIR BALANCED!";
             message.style.color = "#55ff99";
 
-            levelMessage.textContent =
-                "LEVEL 3 COMPLETED!";
-
+            levelMessage.textContent = "LEVEL 3 COMPLETED!";
             levelMessage.style.color = "#55ff99";
 
             objective.textContent =
                 "The three-vessel water system is restored!";
 
         } else {
-
-            level3Completed = false;
 
             levelMessage.textContent =
                 "LEVEL 3: CRYSTAL RESERVOIR";
@@ -819,7 +875,7 @@ document.getElementById("restartButton").addEventListener("click", () => {
 
         leftTank.water = 40;
         rightTank.water = 70;
-
+level1Completed = false;
         document.getElementById("levelMessage").textContent =
             "LEVEL 1: RESTORE THE WATER BALANCE";
 
@@ -832,7 +888,7 @@ document.getElementById("restartButton").addEventListener("click", () => {
 
         leftTank.water = 40;
         rightTank.water = 70;
-
+level1Completed = false;
         level2Completed = false;
 
         document.getElementById("levelMessage").textContent =
