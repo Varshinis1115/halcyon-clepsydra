@@ -11,7 +11,24 @@
 
     <div id="game-container">
         <h1>Halcyon Clepsydra</h1>
+
         <canvas id="gameCanvas"></canvas>
+
+        <div class="controls">
+            <div class="vessel-controls">
+                <h3>Left Vessel</h3>
+                <button id="leftFill">+ Fill</button>
+                <button id="leftDrain">- Drain</button>
+            </div>
+
+            <div class="vessel-controls">
+                <h3>Right Vessel</h3>
+                <button id="rightFill">+ Fill</button>
+                <button id="rightDrain">- Drain</button>
+            </div>
+        </div>
+
+        <p id="balanceMessage">Balance the two vessels!</p>
     </div>
 
     <script src="game.js"></script>
