@@ -235,7 +235,45 @@ function drawTank(tank, name) {
     ctx.strokeRect(tank.x, tank.y, tank.width, tank.height);
 
     ctx.restore();
+// MAGICAL GLASS REFLECTIONS
+ctx.save();
 
+ctx.globalAlpha = 0.65;
+ctx.strokeStyle = "#b8f7ff";
+ctx.lineWidth = 3;
+
+ctx.beginPath();
+ctx.moveTo(tank.x + 13, tank.y + 15);
+ctx.lineTo(tank.x + 13, tank.y + tank.height - 15);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(tank.x + tank.width - 13, tank.y + 15);
+ctx.lineTo(tank.x + tank.width - 13, tank.y + tank.height - 15);
+ctx.stroke();
+
+ctx.restore();
+// GOLDEN VESSEL ORNAMENTS
+ctx.save();
+
+ctx.shadowColor = "#ffd36b";
+ctx.shadowBlur = 10;
+ctx.fillStyle = "#ffd36b";
+
+const ornaments = [
+    [tank.x + 10, tank.y + 10],
+    [tank.x + tank.width - 10, tank.y + 10],
+    [tank.x + 10, tank.y + tank.height - 10],
+    [tank.x + tank.width - 10, tank.y + tank.height - 10]
+];
+
+ornaments.forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+});
+
+ctx.restore();
     // WATER LEVEL MARKINGS
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
