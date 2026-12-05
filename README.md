@@ -1,61 +1,42 @@
-# Halcyon Clepsydra
+# 🏛️ Halcyon Clepsydra
 
-## About the Project
-Halcyon Clepsydra is a 2D HTML5 water balance puzzle game developed as part of our Synapse project.
+A magical 2D water-balancing puzzle game set inside an ancient temple.
 
-The game is set in an ancient magical water temple where players must balance water levels and complete challenging puzzles.
+## 🎮 About the Game
 
-## Features
-- 2D player movement and jumping.
-- Two water vessels with fill and drain controls.
-- Pressure gauge to monitor water balance.
-- Level progression system.
-- Automatic moon-tide challenge.
-- Restart option.
-- Fantasy-inspired temple environment.
+Halcyon Clepsydra challenges players to balance water levels in magical vessels to restore harmony to the temple.
 
-## Game Levels
+## 🌟 Game Levels
 
-### Level 1 – The Water Balance
-Balance the water levels in both vessels.
+### Level 1 – Water Balance
+Balance the water levels in two vessels.
 
-### Level 2 – The Moon-Tide Challenge
-Balance both vessels while their water levels change automatically.
+### Level 2 – Moon Tide
+Balance two vessels while the magical tide changes their water levels.
 
-### Level 3 – Upcoming
-A new water puzzle challenge is planned.
+### Level 3 – Crystal Reservoir
+Balance all three vessels until they have the same water level.
 
-## Controls
+## 🕹️ Game Features
 
-**Player Movement**
-- Left Arrow – Move left.
-- Right Arrow – Move right.
-- Space / Up Arrow / W – Jump.
+- Three challenging levels
+- Interactive water vessels
+- Animated water effects
+- Magical temple environment
+- Player movement and jumping
+- Restart and next-level options
 
-**Water Controls**
-- Q – Fill left vessel.
-- A – Drain left vessel.
-- E – Fill right vessel.
-- D – Drain right vessel.
+## 🎯 Objective
 
-You can also use the on-screen buttons.
+Complete all three levels by balancing the water vessels.
 
-## Technologies Used
-- HTML5
-- CSS3
+## 💻 Technologies Used
+
+- HTML
+- CSS
 - JavaScript
 - HTML5 Canvas
-- Git and GitHub
 
-## Project Files
-- `index.html` – Game structure.
-- `style.css` – Game design and styling.
-- `game.js` – Game logic and controls.
+## 👥 Project
 
-## How to Run
-1. Download or clone this repository.
-2. Open the project folder in Visual Studio Code.
-3. Open `index.html` using a web browser or Live Server.
-
-## Project Status
-Currently under development. The third level and further improvements are planned.
+Developed as a team-based 2D game project.
