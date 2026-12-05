@@ -33,12 +33,22 @@ const rightTank = {
     water: 70
 };
 
+// CRYSTAL VESSEL FOR LEVEL 3
+const crystalTank = {
+    x: 445,
+    y: 320,
+    width: 110,
+    height: 180,
+    water: 75
+};
+
 // LEVEL SYSTEM
 let currentLevel = 1;
 let tidePhase = 0;
 let level2Completed = false;
+let level3Completed = false;
 
-// MAGICAL WATER ANIMATION
+// ANIMATIONS
 let waterAnimation = 0;
 
 const keys = {};
@@ -48,7 +58,19 @@ let pressure = 30;
 let pressureStatus = "MODERATE";
 
 function updatePressure() {
-    pressure = Math.abs(leftTank.water - rightTank.water);
+
+    if (currentLevel === 3) {
+        const levels = [
+            leftTank.water,
+            crystalTank.water,
+            rightTank.water
+        ];
+
+        pressure = Math.max(...levels) - Math.min(...levels);
+
+    } else {
+        pressure = Math.abs(leftTank.water - rightTank.water);
+    }
 
     if (pressure <= 10) {
         pressureStatus = "STABLE";
@@ -84,20 +106,33 @@ document.getElementById("rightDrain").addEventListener("click", () => {
 
 // BALANCE CHECK
 function checkBalance() {
+
     updatePressure();
 
     const message = document.getElementById("balanceMessage");
     const levelMessage = document.getElementById("levelMessage");
     const objective = document.getElementById("objective");
 
-    message.textContent =
-        "Left: " + leftTank.water + "% | Right: " + rightTank.water + "%";
+    if (currentLevel === 3) {
+
+        message.textContent =
+            "Left: " + leftTank.water +
+            "% | Crystal: " + crystalTank.water +
+            "% | Right: " + rightTank.water + "%";
+
+    } else {
+
+        message.textContent =
+            "Left: " + leftTank.water +
+            "% | Right: " + rightTank.water + "%";
+    }
 
     message.style.color = "#f2c14e";
 
     if (currentLevel === 1) {
 
         if (leftTank.water === rightTank.water) {
+
             message.textContent = "BALANCED! The water clock is stable!";
             message.style.color = "#55ff99";
 
@@ -108,6 +143,7 @@ function checkBalance() {
                 "The ancient water mechanism is unlocked!";
 
         } else {
+
             levelMessage.textContent =
                 "LEVEL 1: RESTORE THE WATER BALANCE";
 
@@ -120,6 +156,7 @@ function checkBalance() {
     } else if (currentLevel === 2) {
 
         if (leftTank.water === rightTank.water) {
+
             level2Completed = true;
 
             message.textContent = "MOON-TIDE BALANCED!";
@@ -132,17 +169,56 @@ function checkBalance() {
                 "The moon-tide mechanism is unlocked!";
 
         } else {
-            levelMessage.textContent = "LEVEL 2: MOON-TIDE CHALLENGE";
+
+            levelMessage.textContent =
+                "LEVEL 2: MOON-TIDE CHALLENGE";
+
             levelMessage.style.color = "#65e5ff";
 
             objective.textContent =
                 "Objective: Balance both vessels before the next moon tide!";
+        }
+
+    } else if (currentLevel === 3) {
+
+        if (
+            leftTank.water === crystalTank.water &&
+            crystalTank.water === rightTank.water
+        ) {
+
+            level3Completed = true;
+
+            message.textContent =
+                "CRYSTAL RESERVOIR BALANCED!";
+
+            message.style.color = "#55ff99";
+
+            levelMessage.textContent =
+                "LEVEL 3 COMPLETED!";
+
+            levelMessage.style.color = "#55ff99";
+
+            objective.textContent =
+                "The three-vessel water system is restored!";
+
+        } else {
+
+            level3Completed = false;
+
+            levelMessage.textContent =
+                "LEVEL 3: CRYSTAL RESERVOIR";
+
+            levelMessage.style.color = "#65e5ff";
+
+            objective.textContent =
+                "Objective: Balance all three vessels! Use T and G for the crystal vessel.";
         }
     }
 }
 
 // KEYBOARD CONTROLS
 document.addEventListener("keydown", (e) => {
+
     const key = e.key.toLowerCase();
 
     keys[key] = true;
@@ -155,8 +231,15 @@ document.addEventListener("keydown", (e) => {
 
     if (key === "q") changeWater(leftTank, 5);
     if (key === "a") changeWater(leftTank, -5);
+
     if (key === "e") changeWater(rightTank, 5);
     if (key === "d") changeWater(rightTank, -5);
+
+    // LEVEL 3 CRYSTAL CONTROLS
+    if (currentLevel === 3) {
+        if (key === "t") changeWater(crystalTank, 5);
+        if (key === "g") changeWater(crystalTank, -5);
+    }
 });
 
 document.addEventListener("keyup", (e) => {
@@ -165,6 +248,7 @@ document.addEventListener("keyup", (e) => {
 
 // DRAW WATER TANK
 function drawTank(tank, name) {
+
     const waterHeight = tank.height * tank.water / 100;
     const waterTop = tank.y + tank.height - waterHeight;
 
@@ -232,53 +316,63 @@ function drawTank(tank, name) {
 
     ctx.strokeStyle = "#ffd36b";
     ctx.lineWidth = 5;
-    ctx.strokeRect(tank.x, tank.y, tank.width, tank.height);
+
+    ctx.strokeRect(
+        tank.x,
+        tank.y,
+        tank.width,
+        tank.height
+    );
 
     ctx.restore();
-// MAGICAL GLASS REFLECTIONS
-ctx.save();
 
-ctx.globalAlpha = 0.65;
-ctx.strokeStyle = "#b8f7ff";
-ctx.lineWidth = 3;
+    // MAGICAL GLASS REFLECTIONS
+    ctx.save();
 
-ctx.beginPath();
-ctx.moveTo(tank.x + 13, tank.y + 15);
-ctx.lineTo(tank.x + 13, tank.y + tank.height - 15);
-ctx.stroke();
+    ctx.globalAlpha = 0.65;
+    ctx.strokeStyle = "#b8f7ff";
+    ctx.lineWidth = 3;
 
-ctx.beginPath();
-ctx.moveTo(tank.x + tank.width - 13, tank.y + 15);
-ctx.lineTo(tank.x + tank.width - 13, tank.y + tank.height - 15);
-ctx.stroke();
-
-ctx.restore();
-// GOLDEN VESSEL ORNAMENTS
-ctx.save();
-
-ctx.shadowColor = "#ffd36b";
-ctx.shadowBlur = 10;
-ctx.fillStyle = "#ffd36b";
-
-const ornaments = [
-    [tank.x + 10, tank.y + 10],
-    [tank.x + tank.width - 10, tank.y + 10],
-    [tank.x + 10, tank.y + tank.height - 10],
-    [tank.x + tank.width - 10, tank.y + tank.height - 10]
-];
-
-ornaments.forEach(([x, y]) => {
     ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
-    ctx.fill();
-});
+    ctx.moveTo(tank.x + 13, tank.y + 15);
+    ctx.lineTo(tank.x + 13, tank.y + tank.height - 15);
+    ctx.stroke();
 
-ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(tank.x + tank.width - 13, tank.y + 15);
+    ctx.lineTo(tank.x + tank.width - 13, tank.y + tank.height - 15);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // GOLDEN VESSEL ORNAMENTS
+    ctx.save();
+
+    ctx.shadowColor = "#ffd36b";
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = "#ffd36b";
+
+    const ornaments = [
+        [tank.x + 10, tank.y + 10],
+        [tank.x + tank.width - 10, tank.y + 10],
+        [tank.x + 10, tank.y + tank.height - 10],
+        [tank.x + tank.width - 10, tank.y + tank.height - 10]
+    ];
+
+    ornaments.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    ctx.restore();
+
     // WATER LEVEL MARKINGS
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
 
     for (let i = 1; i <= 4; i++) {
+
         const markY = tank.y + (tank.height / 5) * i;
 
         ctx.beginPath();
@@ -321,6 +415,7 @@ ctx.restore();
 
 // DRAW PRESSURE GAUGE
 function drawPressureGauge() {
+
     const x = 500;
     const y = 210;
     const radius = 65;
@@ -335,7 +430,6 @@ function drawPressureGauge() {
         gaugeColor = "#ff4444";
     }
 
-    // GAUGE BACKGROUND
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
 
@@ -389,8 +483,8 @@ function drawPressureGauge() {
     ctx.font = "15px Arial";
     ctx.fillText(pressure + "%", x, y + 105);
 
-    // CRITICAL WARNING
     if (pressureStatus === "CRITICAL") {
+
         ctx.fillStyle = "#ff4444";
         ctx.font = "bold 18px Arial";
 
@@ -406,9 +500,9 @@ function drawPressureGauge() {
 
 // DRAW PLAYER
 function drawPlayer() {
+
     ctx.save();
 
-    // GLOW
     ctx.shadowColor = "#ffd36b";
     ctx.shadowBlur = 12;
 
@@ -478,9 +572,10 @@ function drawPlayer() {
 
 // DRAW GAME
 function drawGame() {
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // MAGICAL TEMPLE BACKGROUND
+    // TEMPLE BACKGROUND
     const bg = ctx.createLinearGradient(0, 0, 0, 600);
 
     bg.addColorStop(0, "#06152f");
@@ -490,7 +585,7 @@ function drawGame() {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1000, 600);
 
-    // GLOWING MOON
+    // MOON
     ctx.save();
 
     ctx.shadowColor = "#65e5ff";
@@ -523,7 +618,7 @@ function drawGame() {
     ctx.fillStyle = "rgba(15, 43, 65, 0.65)";
     ctx.fillRect(30, 90, 940, 440);
 
-    // TEMPLE PILLARS
+    // PILLARS
     for (let x of [65, 125, 815, 875]) {
 
         ctx.fillStyle = "#31556a";
@@ -562,7 +657,7 @@ function drawGame() {
     ctx.lineTo(1000, 550);
     ctx.stroke();
 
-    // CONNECTING GOLDEN PIPE
+    // CONNECTING PIPE
     ctx.save();
 
     ctx.shadowColor = "#ffd36b";
@@ -605,13 +700,17 @@ function drawGame() {
     drawTank(leftTank, "LEFT VESSEL");
     drawTank(rightTank, "RIGHT VESSEL");
 
+    // SHOW THIRD VESSEL ONLY IN LEVEL 3
+    if (currentLevel === 3) {
+        drawTank(crystalTank, "CRYSTAL VESSEL");
+    }
+
     drawPlayer();
 }
 
 // UPDATE PLAYER
 function updateGame() {
 
-    // PLAYER MOVEMENT
     if (keys["arrowleft"]) {
         player.x -= player.speed;
     }
@@ -665,18 +764,49 @@ document.getElementById("nextLevelButton").addEventListener("click", () => {
         document.getElementById("tideMessage").textContent =
             "The moon is rising...";
 
+    } else if (currentLevel === 2 && level2Completed) {
+
+        currentLevel = 3;
+
+        leftTank.water = 25;
+        crystalTank.water = 75;
+        rightTank.water = 50;
+
+        level3Completed = false;
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 3: CRYSTAL RESERVOIR";
+
+        document.getElementById("objective").textContent =
+            "Objective: Balance all three vessels!";
+
+        document.getElementById("tideMessage").textContent =
+            "The crystal reservoir awakens!";
+
+        checkBalance();
+
     } else if (currentLevel === 1) {
 
         document.getElementById("tideMessage").textContent =
             "Complete Level 1 first by balancing both vessels!";
+
+    } else if (currentLevel === 2 && !level2Completed) {
+
+        document.getElementById("tideMessage").textContent =
+            "Complete Level 2 before entering Level 3!";
+
+    } else if (currentLevel === 3 && level3Completed) {
+
+        document.getElementById("levelMessage").textContent =
+            "ALL THREE LEVELS COMPLETED!";
+
+        document.getElementById("objective").textContent =
+            "Congratulations! The ancient temple is restored!";
     }
 });
 
 // RESTART LEVEL
 document.getElementById("restartButton").addEventListener("click", () => {
-
-    leftTank.water = 40;
-    rightTank.water = 70;
 
     player.x = 100;
     player.y = 470;
@@ -684,9 +814,11 @@ document.getElementById("restartButton").addEventListener("click", () => {
     player.jumping = false;
 
     tidePhase = 0;
-    level2Completed = false;
 
     if (currentLevel === 1) {
+
+        leftTank.water = 40;
+        rightTank.water = 70;
 
         document.getElementById("levelMessage").textContent =
             "LEVEL 1: RESTORE THE WATER BALANCE";
@@ -698,6 +830,11 @@ document.getElementById("restartButton").addEventListener("click", () => {
 
     } else if (currentLevel === 2) {
 
+        leftTank.water = 40;
+        rightTank.water = 70;
+
+        level2Completed = false;
+
         document.getElementById("levelMessage").textContent =
             "LEVEL 2: MOON-TIDE CHALLENGE";
 
@@ -706,6 +843,23 @@ document.getElementById("restartButton").addEventListener("click", () => {
 
         document.getElementById("tideMessage").textContent =
             "The moon is rising...";
+
+    } else if (currentLevel === 3) {
+
+        leftTank.water = 25;
+        crystalTank.water = 75;
+        rightTank.water = 50;
+
+        level3Completed = false;
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 3: CRYSTAL RESERVOIR";
+
+        document.getElementById("objective").textContent =
+            "Objective: Balance all three vessels!";
+
+        document.getElementById("tideMessage").textContent =
+            "The crystal reservoir awakens!";
     }
 
     checkBalance();
@@ -726,7 +880,7 @@ function updateTide() {
             tidePhase = 0;
 
             document.getElementById("tideMessage").textContent =
-                "🌙 Moon tide changed! Adjust the water levels!";
+                "Moon tide changed! Adjust the water levels!";
 
             checkBalance();
         }
@@ -736,7 +890,6 @@ function updateTide() {
 // GAME LOOP
 function gameLoop() {
 
-    // UPDATE WATER ANIMATION
     waterAnimation += 0.05;
 
     updateTide();
