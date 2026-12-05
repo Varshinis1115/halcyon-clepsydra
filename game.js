@@ -79,14 +79,26 @@ function checkBalance() {
     updatePressure();
 
     const message = document.getElementById("balanceMessage");
+    const levelMessage = document.getElementById("levelMessage");
+    const objective = document.getElementById("objective");
 
-    if (leftTank.water === rightTank.water) {
+    if (leftTank.water === rightTank.water && pressure <= 10) {
         message.textContent = "BALANCED! The water clock is stable!";
         message.style.color = "#55ff99";
+
+        levelMessage.textContent = "LEVEL 1 COMPLETED!";
+        levelMessage.style.color = "#55ff99";
+
+        objective.textContent = "The ancient water mechanism is unlocked!";
     } else {
         message.textContent =
             "Left: " + leftTank.water + "% | Right: " + rightTank.water + "%";
+
         message.style.color = "#f2c14e";
+
+        levelMessage.textContent = "LEVEL 1: RESTORE THE WATER BALANCE";
+        objective.textContent =
+            "Objective: Make both vessels equal to unlock the ancient mechanism!";
     }
 }
 
