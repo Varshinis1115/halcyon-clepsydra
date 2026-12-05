@@ -141,3 +141,94 @@ button:hover {
     line-height: 1.7;
     margin: 7px 0;
 }
+
+/* MAGICAL LEVEL SELECTION SCREEN */
+
+#levelSelectScreen {
+    min-height: 500px;
+    padding: 35px 20px;
+    text-align: center;
+    background:
+        radial-gradient(circle at top, #174d70, #071329 75%);
+    border: 3px solid #d4af37;
+    border-radius: 20px;
+    margin: 20px auto;
+    box-shadow: 0 0 30px rgba(0, 200, 255, 0.25);
+}
+
+#levelSelectScreen h1 {
+    color: #ffd700;
+    font-size: 32px;
+    text-shadow: 0 0 15px #00cfff;
+    margin-bottom: 10px;
+}
+
+.select-subtitle {
+    color: #dceeff;
+    font-size: 17px;
+    margin-bottom: 35px;
+}
+
+.level-cards {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.level-card {
+    width: 230px;
+    padding: 22px;
+    background: linear-gradient(145deg, #142e50, #071329);
+    border: 2px solid #d4af37;
+    border-radius: 16px;
+    color: white;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.level-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 0 25px rgba(0, 200, 255, 0.5);
+}
+
+.level-card h2 {
+    color: #ffd700;
+}
+
+.level-card h3 {
+    color: #65e5ff;
+    font-size: 18px;
+}
+
+.level-card p {
+    color: #dceeff;
+    line-height: 1.5;
+    min-height: 65px;
+}
+
+.level-card button {
+    background: linear-gradient(135deg, #d4af37, #fff0a6);
+    color: #071329;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.level-card button:hover {
+    background: #65e5ff;
+    transform: scale(1.05);
+}
+
+@media (max-width: 600px) {
+    .level-card {
+        width: 90%;
+    }
+
+    #levelSelectScreen h1 {
+        font-size: 24px;
+    }
+}

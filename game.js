@@ -943,6 +943,70 @@ function updateTide() {
     }
 }
 
+// LEVEL SELECTION SYSTEM
+
+function startLevel(level) {
+
+    currentLevel = level;
+
+    level1Completed = false;
+    level2Completed = false;
+    level3Completed = false;
+
+    tidePhase = 0;
+
+    if (level === 1) {
+
+        leftTank.water = 40;
+        rightTank.water = 70;
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 1: RESTORE THE WATER BALANCE";
+
+        document.getElementById("objective").textContent =
+            "Objective: Make both vessels equal to unlock the ancient mechanism!";
+
+        document.getElementById("tideMessage").textContent = "";
+
+    } else if (level === 2) {
+
+        leftTank.water = 40;
+        rightTank.water = 70;
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 2: MOON-TIDE CHALLENGE";
+
+        document.getElementById("objective").textContent =
+            "Objective: Balance both vessels before the next moon tide!";
+
+        document.getElementById("tideMessage").textContent =
+            "The moon is rising...";
+
+    } else if (level === 3) {
+
+        leftTank.water = 25;
+        crystalTank.water = 75;
+        rightTank.water = 50;
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 3: CRYSTAL RESERVOIR";
+
+        document.getElementById("objective").textContent =
+            "Objective: Balance all three vessels!";
+
+        document.getElementById("tideMessage").textContent =
+            "The crystal reservoir awakens!";
+    }
+
+    document.getElementById("levelSelectScreen").style.display = "none";
+
+    checkBalance();
+
+    document.getElementById("gameCanvas").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
 // GAME LOOP
 function gameLoop() {
 
