@@ -117,3 +117,27 @@ button:hover {
     margin: 12px;
     font-size: 16px;
 }
+/* MAGICAL GAME GUIDE */
+.game-guide {
+    background: linear-gradient(135deg, #101b3d, #173d59);
+    border: 2px solid #d4af37;
+    border-radius: 15px;
+    padding: 18px;
+    margin: 20px auto;
+    max-width: 650px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
+}
+
+.game-guide h2 {
+    color: #ffd700;
+    margin-bottom: 12px;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+}
+
+.game-guide p {
+    color: #dceeff;
+    line-height: 1.7;
+    margin: 7px 0;
+}
