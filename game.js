@@ -32,7 +32,10 @@ const rightTank = {
     height: 230,
     water: 70
 };
-
+// LEVEL SYSTEM
+let currentLevel = 1;
+let tidePhase = 0;
+let level2Completed = false;
 const keys = {};
 
 // PRESSURE SYSTEM
@@ -82,23 +85,49 @@ function checkBalance() {
     const levelMessage = document.getElementById("levelMessage");
     const objective = document.getElementById("objective");
 
-    if (leftTank.water === rightTank.water && pressure <= 10) {
-        message.textContent = "BALANCED! The water clock is stable!";
-        message.style.color = "#55ff99";
+    message.textContent =
+        "Left: " + leftTank.water + "% | Right: " + rightTank.water + "%";
 
-        levelMessage.textContent = "LEVEL 1 COMPLETED!";
-        levelMessage.style.color = "#55ff99";
+    message.style.color = "#f2c14e";
 
-        objective.textContent = "The ancient water mechanism is unlocked!";
-    } else {
-        message.textContent =
-            "Left: " + leftTank.water + "% | Right: " + rightTank.water + "%";
+    if (currentLevel === 1) {
+        if (leftTank.water === rightTank.water) {
+            message.textContent = "BALANCED! The water clock is stable!";
+            message.style.color = "#55ff99";
 
-        message.style.color = "#f2c14e";
+            levelMessage.textContent = "LEVEL 1 COMPLETED!";
+            levelMessage.style.color = "#55ff99";
 
-        levelMessage.textContent = "LEVEL 1: RESTORE THE WATER BALANCE";
-        objective.textContent =
-            "Objective: Make both vessels equal to unlock the ancient mechanism!";
+            objective.textContent =
+                "The ancient water mechanism is unlocked!";
+        } else {
+            levelMessage.textContent =
+                "LEVEL 1: RESTORE THE WATER BALANCE";
+
+            objective.textContent =
+                "Objective: Make both vessels equal to unlock the ancient mechanism!";
+        }
+
+    } else if (currentLevel === 2) {
+
+        if (leftTank.water === rightTank.water) {
+            level2Completed = true;
+
+            message.textContent = "MOON-TIDE BALANCED!";
+            message.style.color = "#55ff99";
+
+            levelMessage.textContent = "LEVEL 2 COMPLETED!";
+            levelMessage.style.color = "#55ff99";
+
+            objective.textContent =
+                "The moon-tide mechanism is unlocked!";
+        } else {
+            levelMessage.textContent = "LEVEL 2: MOON-TIDE CHALLENGE";
+            levelMessage.style.color = "#65e5ff";
+
+            objective.textContent =
+                "Objective: Balance both vessels before the next moon tide!";
+        }
     }
 }
 
@@ -275,7 +304,24 @@ function drawGame() {
     drawTank(rightTank, "RIGHT VESSEL");
     drawPlayer();
 }
+// MOON TIDE SYSTEM
+function updateTide() {
+    if (currentLevel === 2 && !level2Completed) {
+        tidePhase++;
 
+        if (tidePhase >= 300) {
+            leftTank.water = Math.min(100, leftTank.water + 5);
+            rightTank.water = Math.max(0, rightTank.water - 5);
+
+            tidePhase = 0;
+
+            document.getElementById("tideMessage").textContent =
+                "🌙 Moon tide changed! Adjust the water levels!";
+
+            checkBalance();
+        }
+    }
+}
 // UPDATE PLAYER
 function updateGame() {
     if (keys["arrowleft"] || keys["a"]) {
@@ -302,13 +348,42 @@ function updateGame() {
 
     player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
 }
+// NEXT LEVEL
+document.getElementById("nextLevelButton").addEventListener("click", () => {
+    if (currentLevel === 1 && leftTank.water === rightTank.water) {
+        currentLevel = 2;
 
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 2: MOON-TIDE CHALLENGE";
+
+        document.getElementById("objective").textContent =
+            "Objective: Prepare for the changing moon tides!";
+
+        document.getElementById("tideMessage").textContent =
+            "The moon is rising...";
+    } else if (currentLevel === 1) {
+        document.getElementById("tideMessage").textContent =
+            "Complete Level 1 first by balancing both vessels!";
+    }
+});
+// RESTART LEVEL
+document.getElementById("restartButton").addEventListener("click", () => {
+    leftTank.water = 40;
+    rightTank.water = 70;
+
+    player.x = 100;
+    player.y = 470;
+    player.velocityY = 0;
+    player.jumping = false;
+
+    checkBalance();
+});
 // GAME LOOP
 function gameLoop() {
+    updateTide();
     updateGame();
     drawGame();
     requestAnimationFrame(gameLoop);
 }
-
 checkBalance();
 gameLoop();

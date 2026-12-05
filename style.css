@@ -75,4 +75,20 @@ button:hover {
     font-weight: bold;
     margin: 20px;
 }
+.level-controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px;
+    flex-wrap: wrap;
+}
 
+#restartButton {
+    background: #b87922;
+    border-color: #ffd27a;
+}
+
+#nextLevelButton {
+    background: #087eaa;
+    border-color: #65e5ff;
+}

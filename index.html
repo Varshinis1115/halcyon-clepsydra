@@ -15,18 +15,23 @@
         <canvas id="gameCanvas"></canvas>
 
         <div class="controls">
-            <div class="vessel-controls">
-                <h3>Left Vessel</h3>
-                <button id="leftFill">+ Fill</button>
-                <button id="leftDrain">- Drain</button>
-            </div>
+    <div class="vessel-controls">
+        <h3>Left Vessel</h3>
+        <button id="leftFill">+ Fill</button>
+        <button id="leftDrain">- Drain</button>
+    </div>
 
-            <div class="vessel-controls">
-                <h3>Right Vessel</h3>
-                <button id="rightFill">+ Fill</button>
-                <button id="rightDrain">- Drain</button>
-            </div>
-        </div>
+    <div class="vessel-controls">
+        <h3>Right Vessel</h3>
+        <button id="rightFill">+ Fill</button>
+        <button id="rightDrain">- Drain</button>
+    </div>
+</div>
+
+<div class="level-controls">
+    <button id="restartButton">⟲ Restart Level</button>
+    <button id="nextLevelButton">Next Level ➜</button>
+</div>
 
         <p id="balanceMessage">Balance the two vessels!</p>
 
@@ -35,6 +40,8 @@
 <p id="objective">
     Objective: Make both vessels equal to unlock the ancient mechanism!
 </p>
+
+<p id="tideMessage"></p>
     </div>
 
     <script src="game.js"></script>
