@@ -37,6 +37,10 @@ const rightTank = {
 let currentLevel = 1;
 let tidePhase = 0;
 let level2Completed = false;
+
+// MAGICAL WATER ANIMATION
+let waterAnimation = 0;
+
 const keys = {};
 
 // PRESSURE SYSTEM
@@ -92,6 +96,7 @@ function checkBalance() {
     message.style.color = "#f2c14e";
 
     if (currentLevel === 1) {
+
         if (leftTank.water === rightTank.water) {
             message.textContent = "BALANCED! The water clock is stable!";
             message.style.color = "#55ff99";
@@ -101,6 +106,7 @@ function checkBalance() {
 
             objective.textContent =
                 "The ancient water mechanism is unlocked!";
+
         } else {
             levelMessage.textContent =
                 "LEVEL 1: RESTORE THE WATER BALANCE";
@@ -124,6 +130,7 @@ function checkBalance() {
 
             objective.textContent =
                 "The moon-tide mechanism is unlocked!";
+
         } else {
             levelMessage.textContent = "LEVEL 2: MOON-TIDE CHALLENGE";
             levelMessage.style.color = "#65e5ff";
@@ -165,9 +172,12 @@ function drawTank(tank, name) {
     ctx.fillStyle = "rgba(125, 220, 255, 0.15)";
     ctx.fillRect(tank.x, tank.y, tank.width, tank.height);
 
-    // WATER
+    // WATER GRADIENT
     const waterGradient = ctx.createLinearGradient(
-        tank.x, waterTop, tank.x + tank.width, tank.y + tank.height
+        tank.x,
+        waterTop,
+        tank.x + tank.width,
+        tank.y + tank.height
     );
 
     waterGradient.addColorStop(0, "#35eaff");
@@ -180,6 +190,8 @@ function drawTank(tank, name) {
     ctx.shadowBlur = 18;
 
     if (waterHeight > 0) {
+
+        // WATER BODY
         ctx.fillStyle = waterGradient;
 
         ctx.fillRect(
@@ -189,13 +201,24 @@ function drawTank(tank, name) {
             waterHeight
         );
 
-        // WATER SURFACE
+        // ANIMATED WATER SURFACE
         ctx.strokeStyle = "#a4faff";
         ctx.lineWidth = 3;
 
         ctx.beginPath();
-        ctx.moveTo(tank.x + 5, waterTop);
-        ctx.lineTo(tank.x + tank.width - 5, waterTop);
+
+        for (let x = 0; x <= tank.width - 10; x += 5) {
+
+            const waveY =
+                waterTop + Math.sin(x * 0.06 + waterAnimation) * 3;
+
+            if (x === 0) {
+                ctx.moveTo(tank.x + 5 + x, waveY);
+            } else {
+                ctx.lineTo(tank.x + 5 + x, waveY);
+            }
+        }
+
         ctx.stroke();
     }
 
@@ -674,6 +697,10 @@ function updateTide() {
 
 // GAME LOOP
 function gameLoop() {
+
+    // UPDATE WATER ANIMATION
+    waterAnimation += 0.05;
+
     updateTide();
     updateGame();
     drawGame();
