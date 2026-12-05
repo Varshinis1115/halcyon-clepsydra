@@ -35,6 +35,22 @@ const rightTank = {
 
 const keys = {};
 
+// PRESSURE SYSTEM
+let pressure = 30;
+let pressureStatus = "MODERATE";
+
+function updatePressure() {
+    pressure = Math.abs(leftTank.water - rightTank.water);
+
+    if (pressure <= 10) {
+        pressureStatus = "STABLE";
+    } else if (pressure <= 30) {
+        pressureStatus = "MODERATE";
+    } else {
+        pressureStatus = "CRITICAL";
+    }
+}
+
 // WATER CONTROL
 function changeWater(tank, amount) {
     tank.water = Math.max(0, Math.min(100, tank.water + amount));
@@ -60,6 +76,8 @@ document.getElementById("rightDrain").addEventListener("click", () => {
 
 // BALANCE CHECK
 function checkBalance() {
+    updatePressure();
+
     const message = document.getElementById("balanceMessage");
 
     if (leftTank.water === rightTank.water) {
@@ -128,6 +146,75 @@ function drawTank(tank, name) {
     );
 }
 
+// DRAW PRESSURE GAUGE
+function drawPressureGauge() {
+    const x = 500;
+    const y = 210;
+    const radius = 65;
+
+    let gaugeColor;
+
+    if (pressureStatus === "STABLE") {
+        gaugeColor = "#55ff99";
+    } else if (pressureStatus === "MODERATE") {
+        gaugeColor = "#ffd447";
+    } else {
+        gaugeColor = "#ff4444";
+    }
+
+    // Gauge background
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#071c2c";
+    ctx.fill();
+
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#c99b42";
+    ctx.stroke();
+
+    // Pressure needle
+    const angle = Math.PI + (pressure / 100) * Math.PI;
+    const needleX = x + Math.cos(angle) * 48;
+    const needleY = y + Math.sin(angle) * 48;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(needleX, needleY);
+    ctx.strokeStyle = gaugeColor;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Needle centre
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#f2c14e";
+    ctx.fill();
+
+    // Gauge labels
+    ctx.fillStyle = "white";
+    ctx.font = "16px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("PRESSURE", x, y - 80);
+
+    ctx.fillStyle = gaugeColor;
+    ctx.font = "17px Arial";
+    ctx.fillText(pressureStatus, x, y + 85);
+
+    ctx.font = "15px Arial";
+    ctx.fillText(pressure + "%", x, y + 105);
+
+    ctx.textAlign = "left";
+
+    // Critical warning
+    if (pressureStatus === "CRITICAL") {
+        ctx.fillStyle = "#ff4444";
+        ctx.font = "bold 18px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("WARNING! CRITICAL PRESSURE!", x, y + 135);
+        ctx.textAlign = "left";
+    }
+}
+
 // DRAW PLAYER
 function drawPlayer() {
     ctx.fillStyle = "#f2c14e";
@@ -150,7 +237,9 @@ function drawGame() {
 
     ctx.fillStyle = "#f2c14e";
     ctx.font = "30px Arial";
-    ctx.fillText("HALCYON CLEPSYDRA", 340, 55);
+    ctx.textAlign = "center";
+    ctx.fillText("HALCYON CLEPSYDRA", 500, 55);
+    ctx.textAlign = "left";
 
     ctx.fillStyle = "#526b78";
     ctx.fillRect(0, 550, 1000, 50);
@@ -169,6 +258,7 @@ function drawGame() {
     ctx.arc(500, 380, 25, 0, Math.PI * 2);
     ctx.fill();
 
+    drawPressureGauge();
     drawTank(leftTank, "LEFT VESSEL");
     drawTank(rightTank, "RIGHT VESSEL");
     drawPlayer();
