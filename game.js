@@ -32,6 +32,7 @@ const rightTank = {
     height: 230,
     water: 70
 };
+
 // LEVEL SYSTEM
 let currentLevel = 1;
 let tidePhase = 0;
@@ -104,6 +105,8 @@ function checkBalance() {
             levelMessage.textContent =
                 "LEVEL 1: RESTORE THE WATER BALANCE";
 
+            levelMessage.style.color = "#65e5ff";
+
             objective.textContent =
                 "Objective: Make both vessels equal to unlock the ancient mechanism!";
         }
@@ -134,6 +137,7 @@ function checkBalance() {
 // KEYBOARD CONTROLS
 document.addEventListener("keydown", (e) => {
     const key = e.key.toLowerCase();
+
     keys[key] = true;
 
     if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
@@ -152,39 +156,106 @@ document.addEventListener("keyup", (e) => {
     keys[e.key.toLowerCase()] = false;
 });
 
-// DRAW TANK
+// DRAW WATER TANK
 function drawTank(tank, name) {
-    ctx.fillStyle = "#c99b42";
-    ctx.fillRect(tank.x - 7, tank.y - 7, tank.width + 14, 8);
-    ctx.fillRect(tank.x - 7, tank.y + tank.height, tank.width + 14, 8);
+    const waterHeight = tank.height * tank.water / 100;
+    const waterTop = tank.y + tank.height - waterHeight;
 
-    ctx.fillStyle = "rgba(180, 230, 255, 0.12)";
+    // GLASS BACKGROUND
+    ctx.fillStyle = "rgba(125, 220, 255, 0.15)";
     ctx.fillRect(tank.x, tank.y, tank.width, tank.height);
 
-    ctx.strokeStyle = "#9ce8ff";
-    ctx.lineWidth = 4;
+    // WATER
+    const waterGradient = ctx.createLinearGradient(
+        tank.x, waterTop, tank.x + tank.width, tank.y + tank.height
+    );
+
+    waterGradient.addColorStop(0, "#35eaff");
+    waterGradient.addColorStop(0.5, "#078dcc");
+    waterGradient.addColorStop(1, "#064c91");
+
+    ctx.save();
+
+    ctx.shadowColor = "#39dcff";
+    ctx.shadowBlur = 18;
+
+    if (waterHeight > 0) {
+        ctx.fillStyle = waterGradient;
+
+        ctx.fillRect(
+            tank.x + 4,
+            waterTop,
+            tank.width - 8,
+            waterHeight
+        );
+
+        // WATER SURFACE
+        ctx.strokeStyle = "#a4faff";
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.moveTo(tank.x + 5, waterTop);
+        ctx.lineTo(tank.x + tank.width - 5, waterTop);
+        ctx.stroke();
+    }
+
+    ctx.restore();
+
+    // GOLDEN FRAME
+    ctx.save();
+
+    ctx.shadowColor = "#ffd36b";
+    ctx.shadowBlur = 12;
+
+    ctx.strokeStyle = "#ffd36b";
+    ctx.lineWidth = 5;
     ctx.strokeRect(tank.x, tank.y, tank.width, tank.height);
 
-    const waterHeight = tank.height * tank.water / 100;
+    ctx.restore();
 
-    ctx.fillStyle = "#079bd0";
-    ctx.fillRect(
-        tank.x + 4,
-        tank.y + tank.height - waterHeight,
-        tank.width - 8,
-        waterHeight
+    // WATER LEVEL MARKINGS
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+
+    for (let i = 1; i <= 4; i++) {
+        const markY = tank.y + (tank.height / 5) * i;
+
+        ctx.beginPath();
+        ctx.moveTo(tank.x + 5, markY);
+        ctx.lineTo(tank.x + 17, markY);
+        ctx.stroke();
+    }
+
+    // VESSEL NAME
+    ctx.save();
+
+    ctx.shadowColor = "#65e5ff";
+    ctx.shadowBlur = 10;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 17px Georgia";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        name,
+        tank.x + tank.width / 2,
+        tank.y - 20
     );
 
-    ctx.fillStyle = "white";
-    ctx.font = "20px Arial";
-    ctx.fillText(name, tank.x + 5, tank.y - 20);
+    ctx.restore();
 
-    ctx.font = "18px Arial";
+    // WATER PERCENTAGE
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 19px Arial";
+    ctx.textAlign = "center";
+
     ctx.fillText(
         tank.water + "%",
-        tank.x + 42,
-        tank.y + tank.height + 38
+        tank.x + tank.width / 2,
+        tank.y + tank.height + 35
     );
+
+    ctx.textAlign = "left";
 }
 
 // DRAW PRESSURE GAUGE
@@ -203,113 +274,391 @@ function drawPressureGauge() {
         gaugeColor = "#ff4444";
     }
 
-    // Gauge background
+    // GAUGE BACKGROUND
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
+
     ctx.fillStyle = "#071c2c";
     ctx.fill();
+
+    ctx.save();
+
+    ctx.shadowColor = "#ffd36b";
+    ctx.shadowBlur = 12;
 
     ctx.lineWidth = 8;
     ctx.strokeStyle = "#c99b42";
     ctx.stroke();
 
-    // Pressure needle
+    ctx.restore();
+
+    // PRESSURE NEEDLE
     const angle = Math.PI + (pressure / 100) * Math.PI;
+
     const needleX = x + Math.cos(angle) * 48;
     const needleY = y + Math.sin(angle) * 48;
 
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(needleX, needleY);
+
     ctx.strokeStyle = gaugeColor;
     ctx.lineWidth = 5;
     ctx.stroke();
 
-    // Needle centre
+    // NEEDLE CENTRE
     ctx.beginPath();
     ctx.arc(x, y, 7, 0, Math.PI * 2);
+
     ctx.fillStyle = "#f2c14e";
     ctx.fill();
 
-    // Gauge labels
+    // GAUGE LABELS
     ctx.fillStyle = "white";
     ctx.font = "16px Arial";
     ctx.textAlign = "center";
+
     ctx.fillText("PRESSURE", x, y - 80);
 
     ctx.fillStyle = gaugeColor;
     ctx.font = "17px Arial";
+
     ctx.fillText(pressureStatus, x, y + 85);
 
     ctx.font = "15px Arial";
     ctx.fillText(pressure + "%", x, y + 105);
 
-    ctx.textAlign = "left";
-
-    // Critical warning
+    // CRITICAL WARNING
     if (pressureStatus === "CRITICAL") {
         ctx.fillStyle = "#ff4444";
         ctx.font = "bold 18px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText("WARNING! CRITICAL PRESSURE!", x, y + 135);
-        ctx.textAlign = "left";
+
+        ctx.fillText(
+            "WARNING! CRITICAL PRESSURE!",
+            x,
+            y + 135
+        );
     }
+
+    ctx.textAlign = "left";
 }
 
 // DRAW PLAYER
 function drawPlayer() {
-    ctx.fillStyle = "#f2c14e";
-    ctx.fillRect(player.x, player.y, player.width, player.height);
+    ctx.save();
 
+    // GLOW
+    ctx.shadowColor = "#ffd36b";
+    ctx.shadowBlur = 12;
+
+    // LEGS
+    ctx.fillStyle = "#263c56";
+    ctx.fillRect(player.x + 8, player.y + 57, 10, 23);
+    ctx.fillRect(player.x + 23, player.y + 57, 10, 23);
+
+    // BOOTS
+    ctx.fillStyle = "#b87922";
+    ctx.fillRect(player.x + 4, player.y + 73, 16, 7);
+    ctx.fillRect(player.x + 21, player.y + 73, 16, 7);
+
+    // BODY
+    ctx.fillStyle = "#d49b39";
+
+    ctx.beginPath();
+    ctx.roundRect(
+        player.x + 5,
+        player.y + 25,
+        30,
+        38,
+        7
+    );
+    ctx.fill();
+
+    // FACE
     ctx.fillStyle = "#f4d6b0";
-    ctx.fillRect(player.x + 5, player.y - 25, 30, 25);
 
+    ctx.beginPath();
+    ctx.arc(
+        player.x + 20,
+        player.y + 14,
+        14,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    // HAIR
+    ctx.fillStyle = "#33251e";
+
+    ctx.beginPath();
+    ctx.arc(
+        player.x + 20,
+        player.y + 8,
+        14,
+        Math.PI,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    // EYES
     ctx.fillStyle = "#17212b";
-    ctx.fillRect(player.x + 12, player.y - 17, 5, 5);
-    ctx.fillRect(player.x + 25, player.y - 17, 5, 5);
+
+    ctx.beginPath();
+    ctx.arc(player.x + 15, player.y + 14, 2, 0, Math.PI * 2);
+    ctx.arc(player.x + 25, player.y + 14, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // BELT
+    ctx.fillStyle = "#fff0a0";
+    ctx.fillRect(player.x + 6, player.y + 49, 28, 5);
+
+    ctx.restore();
 }
 
 // DRAW GAME
 function drawGame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "#102e45";
+    // MAGICAL TEMPLE BACKGROUND
+    const bg = ctx.createLinearGradient(0, 0, 0, 600);
+
+    bg.addColorStop(0, "#06152f");
+    bg.addColorStop(0.5, "#123b58");
+    bg.addColorStop(1, "#071a2b");
+
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1000, 600);
 
-    ctx.fillStyle = "#f2c14e";
-    ctx.font = "30px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("HALCYON CLEPSYDRA", 500, 55);
-    ctx.textAlign = "left";
+    // GLOWING MOON
+    ctx.save();
 
-    ctx.fillStyle = "#526b78";
+    ctx.shadowColor = "#65e5ff";
+    ctx.shadowBlur = 35;
+
+    ctx.fillStyle = "#d8f5ff";
+
+    ctx.beginPath();
+    ctx.arc(850, 110, 48, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // STARS
+    const stars = [
+        [100, 100], [220, 160], [360, 90],
+        [520, 140], [680, 80], [940, 200],
+        [150, 250], [780, 230], [420, 220]
+    ];
+
+    ctx.fillStyle = "#ffffff";
+
+    stars.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // TEMPLE WALL
+    ctx.fillStyle = "rgba(15, 43, 65, 0.65)";
+    ctx.fillRect(30, 90, 940, 440);
+
+    // TEMPLE PILLARS
+    for (let x of [65, 125, 815, 875]) {
+
+        ctx.fillStyle = "#31556a";
+        ctx.fillRect(x, 100, 30, 430);
+
+        ctx.fillStyle = "#c99b42";
+        ctx.fillRect(x - 8, 100, 46, 12);
+        ctx.fillRect(x - 8, 515, 46, 15);
+
+        ctx.save();
+
+        ctx.shadowColor = "#45dfff";
+        ctx.shadowBlur = 12;
+
+        ctx.strokeStyle = "#65e5ff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, 100, 30, 430);
+
+        ctx.restore();
+    }
+
+    // FLOOR
+    const floor = ctx.createLinearGradient(0, 530, 0, 600);
+
+    floor.addColorStop(0, "#31566a");
+    floor.addColorStop(1, "#071522");
+
+    ctx.fillStyle = floor;
     ctx.fillRect(0, 550, 1000, 50);
 
-    // Connecting pipe
     ctx.strokeStyle = "#c99b42";
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 550);
+    ctx.lineTo(1000, 550);
+    ctx.stroke();
+
+    // CONNECTING GOLDEN PIPE
+    ctx.save();
+
+    ctx.shadowColor = "#ffd36b";
+    ctx.shadowBlur = 15;
+
+    ctx.strokeStyle = "#d9a441";
+    ctx.lineWidth = 10;
+
     ctx.beginPath();
     ctx.moveTo(310, 380);
     ctx.lineTo(690, 380);
     ctx.stroke();
 
-    // Balance mechanism
-    ctx.fillStyle = "#f2c14e";
+    ctx.restore();
+
+    // BALANCE MECHANISM
+    ctx.save();
+
+    ctx.shadowColor = "#ffd36b";
+    ctx.shadowBlur = 20;
+
+    const gold = ctx.createRadialGradient(
+        490, 370, 3, 500, 380, 30
+    );
+
+    gold.addColorStop(0, "#fff1a8");
+    gold.addColorStop(1, "#b87922");
+
+    ctx.fillStyle = gold;
+
     ctx.beginPath();
     ctx.arc(500, 380, 25, 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.restore();
+
+    // GAME OBJECTS
     drawPressureGauge();
+
     drawTank(leftTank, "LEFT VESSEL");
     drawTank(rightTank, "RIGHT VESSEL");
+
     drawPlayer();
 }
+
+// UPDATE PLAYER
+function updateGame() {
+
+    // PLAYER MOVEMENT
+    if (keys["arrowleft"]) {
+        player.x -= player.speed;
+    }
+
+    if (keys["arrowright"]) {
+        player.x += player.speed;
+    }
+
+    // JUMP
+    if (
+        (keys[" "] || keys["arrowup"] || keys["w"]) &&
+        !player.jumping
+    ) {
+        player.velocityY = -13;
+        player.jumping = true;
+    }
+
+    // GRAVITY
+    player.y += player.velocityY;
+    player.velocityY += 0.6;
+
+    // FLOOR COLLISION
+    if (player.y + player.height > 550) {
+        player.y = 550 - player.height;
+        player.velocityY = 0;
+        player.jumping = false;
+    }
+
+    // SCREEN BOUNDARY
+    player.x = Math.max(
+        0,
+        Math.min(canvas.width - player.width, player.x)
+    );
+}
+
+// NEXT LEVEL
+document.getElementById("nextLevelButton").addEventListener("click", () => {
+
+    if (currentLevel === 1 && leftTank.water === rightTank.water) {
+
+        currentLevel = 2;
+        tidePhase = 0;
+        level2Completed = false;
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 2: MOON-TIDE CHALLENGE";
+
+        document.getElementById("objective").textContent =
+            "Objective: Prepare for the changing moon tides!";
+
+        document.getElementById("tideMessage").textContent =
+            "The moon is rising...";
+
+    } else if (currentLevel === 1) {
+
+        document.getElementById("tideMessage").textContent =
+            "Complete Level 1 first by balancing both vessels!";
+    }
+});
+
+// RESTART LEVEL
+document.getElementById("restartButton").addEventListener("click", () => {
+
+    leftTank.water = 40;
+    rightTank.water = 70;
+
+    player.x = 100;
+    player.y = 470;
+    player.velocityY = 0;
+    player.jumping = false;
+
+    tidePhase = 0;
+    level2Completed = false;
+
+    if (currentLevel === 1) {
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 1: RESTORE THE WATER BALANCE";
+
+        document.getElementById("objective").textContent =
+            "Objective: Make both vessels equal to unlock the ancient mechanism!";
+
+        document.getElementById("tideMessage").textContent = "";
+
+    } else if (currentLevel === 2) {
+
+        document.getElementById("levelMessage").textContent =
+            "LEVEL 2: MOON-TIDE CHALLENGE";
+
+        document.getElementById("objective").textContent =
+            "Objective: Balance both vessels before the next moon tide!";
+
+        document.getElementById("tideMessage").textContent =
+            "The moon is rising...";
+    }
+
+    checkBalance();
+});
+
 // MOON TIDE SYSTEM
 function updateTide() {
+
     if (currentLevel === 2 && !level2Completed) {
+
         tidePhase++;
 
         if (tidePhase >= 300) {
+
             leftTank.water = Math.min(100, leftTank.water + 5);
             rightTank.water = Math.max(0, rightTank.water - 5);
 
@@ -322,68 +671,16 @@ function updateTide() {
         }
     }
 }
-// UPDATE PLAYER
-function updateGame() {
-    if (keys["arrowleft"] || keys["a"]) {
-        player.x -= player.speed;
-    }
 
-    if (keys["arrowright"] || keys["d"]) {
-        player.x += player.speed;
-    }
-
-    if ((keys[" "] || keys["arrowup"] || keys["w"]) && !player.jumping) {
-        player.velocityY = -13;
-        player.jumping = true;
-    }
-
-    player.y += player.velocityY;
-    player.velocityY += 0.6;
-
-    if (player.y + player.height > 550) {
-        player.y = 550 - player.height;
-        player.velocityY = 0;
-        player.jumping = false;
-    }
-
-    player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
-}
-// NEXT LEVEL
-document.getElementById("nextLevelButton").addEventListener("click", () => {
-    if (currentLevel === 1 && leftTank.water === rightTank.water) {
-        currentLevel = 2;
-
-        document.getElementById("levelMessage").textContent =
-            "LEVEL 2: MOON-TIDE CHALLENGE";
-
-        document.getElementById("objective").textContent =
-            "Objective: Prepare for the changing moon tides!";
-
-        document.getElementById("tideMessage").textContent =
-            "The moon is rising...";
-    } else if (currentLevel === 1) {
-        document.getElementById("tideMessage").textContent =
-            "Complete Level 1 first by balancing both vessels!";
-    }
-});
-// RESTART LEVEL
-document.getElementById("restartButton").addEventListener("click", () => {
-    leftTank.water = 40;
-    rightTank.water = 70;
-
-    player.x = 100;
-    player.y = 470;
-    player.velocityY = 0;
-    player.jumping = false;
-
-    checkBalance();
-});
 // GAME LOOP
 function gameLoop() {
     updateTide();
     updateGame();
     drawGame();
+
     requestAnimationFrame(gameLoop);
 }
+
+// START GAME
 checkBalance();
 gameLoop();
