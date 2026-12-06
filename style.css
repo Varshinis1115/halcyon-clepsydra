@@ -353,3 +353,47 @@ button:hover {
         box-shadow: 0 0 45px #7df9ff;
     }
 }
+
+/* LEVEL TRANSITION EFFECT */
+
+.level-transition {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, #172554, #020617);
+    justify-content: center;
+    align-items: center;
+    z-index: 9998;
+    opacity: 0;
+}
+
+.transition-content {
+    text-align: center;
+    color: white;
+    animation: transitionAppear 1s ease forwards;
+}
+
+.transition-content h1 {
+    color: gold;
+    font-size: 48px;
+    text-shadow: 0 0 20px gold;
+}
+
+.transition-content p {
+    color: #7df9ff;
+    font-size: 20px;
+}
+
+@keyframes transitionAppear {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

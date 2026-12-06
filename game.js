@@ -809,6 +809,8 @@ document.getElementById("nextLevelButton").addEventListener("click", () => {
         tidePhase = 0;
         level2Completed = false;
 
+        showLevelTransition(2);
+
         document.getElementById("levelMessage").textContent =
             "LEVEL 2: MOON-TIDE CHALLENGE";
 
@@ -827,6 +829,8 @@ document.getElementById("nextLevelButton").addEventListener("click", () => {
         rightTank.water = 50;
 
         level3Completed = false;
+
+        showLevelTransition(3);
 
         document.getElementById("levelMessage").textContent =
             "LEVEL 3: CRYSTAL RESERVOIR";
@@ -1044,4 +1048,31 @@ function closeVictoryScreen() {
     const victoryScreen = document.getElementById("victoryScreen");
 
     victoryScreen.style.display = "none";
+}
+
+// LEVEL TRANSITION FUNCTION
+
+function showLevelTransition(levelNumber) {
+
+    const transition = document.getElementById("levelTransition");
+    const title = document.getElementById("transitionTitle");
+    const subtitle = document.getElementById("transitionSubtitle");
+
+    title.textContent = "LEVEL " + levelNumber + " UNLOCKED!";
+    subtitle.textContent = "Your next challenge awaits...";
+
+    transition.style.display = "flex";
+
+    setTimeout(() => {
+        transition.style.opacity = "1";
+    }, 50);
+
+    setTimeout(() => {
+        transition.style.opacity = "0";
+
+        setTimeout(() => {
+            transition.style.display = "none";
+        }, 500);
+
+    }, 2000);
 }
