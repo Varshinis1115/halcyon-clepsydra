@@ -832,15 +832,16 @@ function updateGame() {
     }
 
     // JUMP
-if (
-    (keys[" "] || keys["arrowup"] || keys["w"]) &&
-    !player.jumping
-) {
-    player.velocityY = -13;
-    player.jumping = true;
+    if (
+        (keys[" "] || keys["arrowup"] || keys["w"]) &&
+        !player.jumping
+    ) {
+        player.velocityY = -13;
+        player.jumping = true;
 
-    playGameSound(880, 0.18, "sine");
-}
+        playGameSound(880, 0.18, "sine");
+    }
+
     // GRAVITY
     player.y += player.velocityY;
     player.velocityY += 0.6;
@@ -858,7 +859,6 @@ if (
         Math.min(canvas.width - player.width, player.x)
     );
 }
-
 // NEXT LEVEL
 document.getElementById("nextLevelButton").addEventListener("click", () => {
 
