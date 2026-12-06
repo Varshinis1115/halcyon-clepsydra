@@ -1,4 +1,3 @@
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -123,6 +122,65 @@ function playVictorySound() {
     setTimeout(() => playGameSound(659, 0.2), 180);
     setTimeout(() => playGameSound(784, 0.4), 360);
 }
+
+// MAGICAL FANTASY BACKGROUND MUSIC
+let musicPlaying = false;
+let musicTimer = null;
+let musicNote = 0;
+
+const magicalMelody = [
+    523.25, 659.25, 783.99, 659.25,
+    587.33, 698.46, 880, 698.46,
+    523.25, 659.25, 783.99, 1046.50
+];
+
+function playMagicalMusicNote() {
+    if (!musicPlaying) return;
+
+    const frequency = magicalMelody[musicNote];
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.linearRampToValueAtTime(
+        0.035,
+        audioContext.currentTime + 0.3
+    );
+    gain.gain.linearRampToValueAtTime(
+        0.0001,
+        audioContext.currentTime + 1.2
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 1.2);
+
+    musicNote = (musicNote + 1) % magicalMelody.length;
+}
+
+function startMagicalMusic() {
+    if (musicPlaying) return;
+
+    audioContext.resume();
+    musicPlaying = true;
+
+    playMagicalMusicNote();
+
+    musicTimer = setInterval(playMagicalMusicNote, 1200);
+}
+
+function stopMagicalMusic() {
+    musicPlaying = false;
+    clearInterval(musicTimer);
+    musicTimer = null;
+}
+
 function changeWater(tank, amount) {
     const previousWater = tank.water;
 
@@ -1076,3 +1134,17 @@ function showLevelTransition(levelNumber) {
 
     }, 2000);
 }
+// BACKGROUND MUSIC BUTTON
+const musicToggleButton = document.getElementById("musicToggleButton");
+
+musicToggleButton.addEventListener("click", function () {
+
+    if (musicPlaying) {
+        stopMagicalMusic();
+        musicToggleButton.textContent = "🎵 Music OFF";
+    } else {
+        startMagicalMusic();
+        musicToggleButton.textContent = "🎵 Music ON";
+    }
+
+});
