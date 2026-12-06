@@ -211,7 +211,58 @@ document.getElementById("rightFill").addEventListener("click", () => {
 document.getElementById("rightDrain").addEventListener("click", () => {
     changeWater(rightTank, -5);
 });
+// MAGICAL CELEBRATION PARTICLES
+let celebrationParticles = [];
 
+function createCelebrationParticles() {
+
+    celebrationParticles = [];
+
+    for (let i = 0; i < 100; i++) {
+
+        celebrationParticles.push({
+            x: Math.random() * canvas.width,
+            y: -Math.random() * canvas.height,
+            size: Math.random() * 5 + 2,
+            speed: Math.random() * 3 + 1,
+            color: ["#ffd700", "#00eaff", "#ffffff", "#ff69b4"][
+                Math.floor(Math.random() * 4)
+            ]
+        });
+
+    }
+}
+
+function drawCelebrationParticles() {
+
+    celebrationParticles.forEach(particle => {
+
+        ctx.fillStyle = particle.color;
+        ctx.shadowColor = particle.color;
+        ctx.shadowBlur = 15;
+
+        ctx.beginPath();
+        ctx.arc(
+            particle.x,
+            particle.y,
+            particle.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        particle.y += particle.speed;
+
+        if (particle.y > canvas.height) {
+            particle.y = -10;
+            particle.x = Math.random() * canvas.width;
+        }
+
+    });
+
+    ctx.shadowBlur = 0;
+}
 // BALANCE CHECK
 
 
@@ -299,11 +350,12 @@ function checkBalance() {
             crystalTank.water === rightTank.water
         ) {
 
-          if (!level3Completed) {
+         if (!level3Completed) {
     level3Completed = true;
     playVictorySound();
+    createCelebrationParticles();
     showVictoryScreen();
-} 
+}
 
             message.textContent = "CRYSTAL RESERVOIR BALANCED!";
             message.style.color = "#55ff99";
@@ -818,6 +870,9 @@ function drawGame() {
     }
 
     drawPlayer();
+
+    // MAGICAL CELEBRATION
+    drawCelebrationParticles();
 }
 
 // UPDATE PLAYER
