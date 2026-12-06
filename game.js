@@ -156,6 +156,7 @@ document.getElementById("rightDrain").addEventListener("click", () => {
 
 // BALANCE CHECK
 
+
 function checkBalance() {
 
     updatePressure();
@@ -183,11 +184,6 @@ function checkBalance() {
     if (currentLevel === 1) {
 
         if (leftTank.water === rightTank.water) {
-
-            if (!level1Completed) {
-                level1Completed = true;
-                playVictorySound();
-            }
 
             message.textContent = "BALANCED! The water clock is stable!";
             message.style.color = "#55ff99";
@@ -245,10 +241,11 @@ function checkBalance() {
             crystalTank.water === rightTank.water
         ) {
 
-            if (!level3Completed) {
-                level3Completed = true;
-                playVictorySound();
-            }
+          if (!level3Completed) {
+    level3Completed = true;
+    playVictorySound();
+    showVictoryScreen();
+} 
 
             message.textContent = "CRYSTAL RESERVOIR BALANCED!";
             message.style.color = "#55ff99";
@@ -271,6 +268,7 @@ function checkBalance() {
         }
     }
 }
+
 
 // KEYBOARD CONTROLS
 document.addEventListener("keydown", (e) => {
@@ -943,6 +941,17 @@ function updateTide() {
     }
 }
 
+function showVictoryScreen(level) {
+    document.getElementById("victoryTitle").textContent =
+        "LEVEL " + level + " COMPLETED!";
+
+    document.getElementById("victoryScreen").style.display = "flex";
+}
+
+function closeVictoryScreen() {
+    document.getElementById("victoryScreen").style.display = "none";
+}
+
 // LEVEL SELECTION SYSTEM
 
 function startLevel(level) {
@@ -1022,3 +1031,17 @@ function gameLoop() {
 // START GAME
 checkBalance();
 gameLoop();
+
+// VICTORY CELEBRATION
+
+function showVictoryScreen() {
+    const victoryScreen = document.getElementById("victoryScreen");
+
+    victoryScreen.style.display = "flex";
+}
+
+function closeVictoryScreen() {
+    const victoryScreen = document.getElementById("victoryScreen");
+
+    victoryScreen.style.display = "none";
+}
