@@ -615,8 +615,8 @@ function drawPlayer() {
 
     ctx.save();
 
-    ctx.shadowColor = "#ffd36b";
-    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#00eaff";
+ctx.shadowBlur = 22;
 
     // LEGS
     ctx.fillStyle = "#263c56";
